@@ -2,7 +2,6 @@
   --font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   
   /* Core Colors */
-  --bg-app: #f8fafc;
   --bg-surface: #ffffff;
   --bg-subtle: #f1f5f9;
   
@@ -11,11 +10,11 @@
   --text-subtle: #64748b;
   --text-light: #94a3b8;
   
-  --border-subtle: #e2e8f0;
+  --border-subtle: rgba(226, 232, 240, 0.85);
   --border-strong: #cbd5e1;
-  --border-focus: #0f172a;
+  --border-focus: #2563eb;
   
-  /* Brand Gradients & Accents */
+  /* Brand Accents */
   --brand-primary: #2563eb;
   --brand-primary-hover: #1d4ed8;
   --brand-dark: #0f172a;
@@ -68,10 +67,10 @@
   --chip-tz-text: #5b21b6;
 
   /* Shadows */
-  --shadow-subtle: 0 1px 2px 0 rgba(0, 0, 0, 0.03);
-  --shadow-card: 0 1px 3px 0 rgba(0, 0, 0, 0.04), 0 8px 20px -4px rgba(0, 0, 0, 0.04);
-  --shadow-hover: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 16px 32px -4px rgba(0, 0, 0, 0.08);
-  --shadow-modal: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+  --shadow-subtle: 0 1px 3px rgba(0, 0, 0, 0.04);
+  --shadow-card: 0 4px 16px -2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+  --shadow-hover: 0 12px 28px -4px rgba(15, 23, 42, 0.1), 0 2px 6px rgba(15, 23, 42, 0.04);
+  --shadow-modal: 0 20px 30px -4px rgba(15, 23, 42, 0.16), 0 8px 12px -4px rgba(15, 23, 42, 0.08);
   
   --radius-sm: 8px;
   --radius-md: 12px;
@@ -87,24 +86,26 @@
 
 body {
   font-family: var(--font-family);
-  background-color: var(--bg-app);
   color: var(--text-main);
   min-height: 100vh;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  /* Rich, Vibrant, Colorful Multi-Gradient Background */
+  background: 
+    radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.28) 0px, transparent 55%),
+    radial-gradient(at 100% 0%, rgba(236, 72, 153, 0.25) 0px, transparent 50%),
+    radial-gradient(at 100% 100%, rgba(14, 165, 233, 0.28) 0px, transparent 55%),
+    radial-gradient(at 0% 100%, rgba(16, 185, 129, 0.25) 0px, transparent 50%),
+    radial-gradient(at 50% 45%, rgba(245, 158, 11, 0.2) 0px, transparent 60%),
+    linear-gradient(135deg, #e0e7ff 0%, #fce7f3 25%, #e0f2fe 50%, #dcfce7 75%, #fef3c7 100%);
+  background-attachment: fixed;
 }
 
-/* Background Atmosphere */
 .app-wrapper {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background-image: 
-    radial-gradient(ellipse at 50% 0%, rgba(59, 130, 246, 0.05) 0%, rgba(147, 51, 234, 0.03) 40%, transparent 75%),
-    radial-gradient(circle at 10% 20%, rgba(16, 185, 129, 0.03) 0%, transparent 40%),
-    radial-gradient(circle at 90% 30%, rgba(245, 158, 11, 0.03) 0%, transparent 40%);
-  background-attachment: fixed;
 }
 
 .main-content {
@@ -127,8 +128,8 @@ body {
   align-items: center;
   gap: 0.5rem;
   padding: 0.4rem 0.95rem;
-  background-color: rgba(255, 255, 255, 0.9);
-  backdrop-filter: blur(8px);
+  background-color: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
   border: 1px solid var(--border-subtle);
   border-radius: 9999px;
   font-size: 0.75rem;
@@ -138,13 +139,6 @@ body {
   color: #2563eb;
   box-shadow: var(--shadow-subtle);
   margin-bottom: 1.25rem;
-}
-
-.brand-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background-color: #2563eb;
 }
 
 .hero-title {
@@ -160,27 +154,30 @@ body {
   font-size: 1.125rem;
   color: var(--text-muted);
   line-height: 1.65;
-  font-weight: 450;
+  font-weight: 500;
 }
 
-/* Floating Console Card */
+/* Floating Console Card - Highest Stacking Priority */
 .console-card {
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(226, 232, 240, 0.8);
+  position: relative;
+  z-index: 100;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.8);
   border-radius: var(--radius-xl);
   padding: 2rem 2.25rem;
   box-shadow: var(--shadow-card);
   margin-bottom: 2.5rem;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: box-shadow 0.25s ease, border-color 0.25s ease;
 }
 
 .console-card:hover {
   box-shadow: var(--shadow-hover);
-  border-color: var(--border-strong);
 }
 
 .selectors-grid {
+  position: relative;
+  z-index: 110;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: flex-start;
@@ -198,6 +195,7 @@ body {
 /* Searchable Combobox */
 .combobox-container {
   position: relative;
+  z-index: 120;
   display: flex;
   flex-direction: column;
   gap: 0.65rem;
@@ -219,7 +217,7 @@ body {
   font-size: 0.75rem;
   font-weight: 600;
   color: var(--text-main);
-  background: var(--bg-subtle);
+  background: rgba(255, 255, 255, 0.8);
   padding: 0.2rem 0.6rem;
   border-radius: 9999px;
   border: 1px solid var(--border-subtle);
@@ -233,21 +231,20 @@ body {
   display: flex;
   align-items: center;
   width: 100%;
-  background-color: var(--bg-app);
+  background-color: #ffffff;
   border: 1.5px solid var(--border-subtle);
   border-radius: var(--radius-md);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .combobox-input-wrap:hover {
-  background-color: #ffffff;
   border-color: var(--border-strong);
 }
 
 .combobox-input-wrap:focus-within {
-  background-color: #ffffff;
   border-color: var(--brand-primary);
-  box-shadow: 0 0 0 3.5px rgba(37, 99, 235, 0.12);
+  box-shadow: 0 0 0 3.5px rgba(37, 99, 235, 0.15);
 }
 
 .search-icon-badge {
@@ -326,17 +323,17 @@ body {
   color: var(--text-main);
 }
 
-/* Floating Combobox Popover */
+/* Floating Combobox Popover - Maximum Z-Index */
 .combobox-dropdown {
   position: absolute;
   top: calc(100% + 8px);
   left: 0;
   right: 0;
   background: #ffffff;
-  border: 1px solid var(--border-subtle);
+  border: 1.5px solid var(--border-strong);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-modal);
-  z-index: 999;
+  z-index: 99999;
   overflow: hidden;
   animation: popoverSlide 0.18s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -401,12 +398,12 @@ body {
 }
 
 .combobox-item.highlighted {
-  background-color: #f1f5f9;
+  background-color: #eff6ff;
   color: var(--brand-primary);
 }
 
 .combobox-item.selected {
-  background-color: #eff6ff;
+  background-color: #dbeafe;
   font-weight: 700;
   color: var(--brand-primary);
 }
@@ -435,7 +432,7 @@ body {
   font-size: 0.75rem;
   font-weight: 700;
   padding: 0.15rem 0.45rem;
-  background: var(--bg-app);
+  background: #f1f5f9;
   border: 1px solid var(--border-subtle);
   border-radius: 4px;
   color: var(--text-muted);
@@ -456,7 +453,7 @@ body {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%);
+  background: #ffffff;
   border: 1.5px solid var(--border-subtle);
   font-size: 0.75rem;
   font-weight: 800;
@@ -535,6 +532,8 @@ body {
 
 /* Humorous Notice Box */
 .notice-box {
+  position: relative;
+  z-index: 20;
   display: flex;
   align-items: flex-start;
   gap: 1rem;
@@ -560,6 +559,8 @@ body {
 
 /* Comparison Display Grid */
 .comparison-container {
+  position: relative;
+  z-index: 10;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 2rem;
@@ -574,20 +575,21 @@ body {
 
 /* Country Card Styling */
 .country-panel {
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
+  position: relative;
+  z-index: 10;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.8);
   border-radius: var(--radius-xl);
   overflow: hidden;
   box-shadow: var(--shadow-card);
   display: flex;
   flex-direction: column;
-  position: relative;
   transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
 }
 
 .country-panel:hover {
   box-shadow: var(--shadow-hover);
-  border-color: var(--border-strong);
   transform: translateY(-2px);
 }
 
@@ -613,7 +615,7 @@ body {
 
 .country-hero {
   padding: 2rem 2rem 1.5rem;
-  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(248, 250, 252, 0.7) 100%);
   border-bottom: 1px solid var(--border-subtle);
 }
 
@@ -675,7 +677,7 @@ body {
   font-size: 0.8rem;
   font-weight: 700;
   padding: 0.35rem 0.75rem;
-  background: var(--bg-subtle);
+  background: #ffffff;
   color: var(--text-main);
   border: 1px solid var(--border-subtle);
   border-radius: 9999px;
@@ -938,7 +940,7 @@ body {
 .map-action-wrap {
   margin-top: auto;
   padding: 1.35rem 2rem;
-  background: #f8fafc;
+  background: rgba(248, 250, 252, 0.8);
   border-top: 1px solid var(--border-subtle);
 }
 
@@ -986,11 +988,13 @@ body {
 
 /* Welcome Guide */
 .welcome-placeholder {
+  position: relative;
+  z-index: 10;
   text-align: center;
   padding: 4.5rem 2rem;
   background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(8px);
-  border: 2px dashed var(--border-strong);
+  backdrop-filter: blur(12px);
+  border: 2px dashed rgba(148, 163, 184, 0.5);
   border-radius: var(--radius-xl);
 }
 
@@ -1024,7 +1028,10 @@ body {
 
 /* Loading Shimmer Card */
 .skeleton-card {
-  background: var(--bg-surface);
+  position: relative;
+  z-index: 10;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(12px);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-xl);
   padding: 2.25rem;
