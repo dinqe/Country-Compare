@@ -1,9 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import { AVAILABLE_COUNTRIES, CountryData } from '@/types/country';
+import { ALL_COUNTRIES, CountryData } from '@/types/country';
 import { fetchCountriesComparison } from '@/lib/api';
 import { CountryCard } from '@/components/CountryCard';
+import { CountrySearchCombobox } from '@/components/CountrySearchCombobox';
 
 export default function HomePage() {
   const [selectedCountry1, setSelectedCountry1] = useState<string>('');
@@ -15,7 +16,7 @@ export default function HomePage() {
 
   const handleCompare = async () => {
     if (!selectedCountry1 || !selectedCountry2) {
-      setErrorMessage('Please select a country from both dropdown boxes to begin comparison.');
+      setErrorMessage('Please select a country from both search boxes to begin comparison.');
       return;
     }
 
@@ -25,7 +26,7 @@ export default function HomePage() {
     try {
       const data = await fetchCountriesComparison(selectedCountry1, selectedCountry2);
       setComparisonData(data);
-      setIsSameCountry(selectedCountry1 === selectedCountry2);
+      setIsSameCountry(selectedCountry1.toUpperCase() === selectedCountry2.toUpperCase());
     } catch (err) {
       console.error(err);
       setErrorMessage('Could not load the comparison. Please check your connection and try again.');
@@ -52,86 +53,40 @@ export default function HomePage() {
           </div>
           <h1 className="hero-title">Country Compare</h1>
           <p className="hero-subtitle">
-            Select two nations to compare demographic data, currencies, official languages, and geographical metrics side by side.
+            Search and compare any of the {ALL_COUNTRIES.length} nations across the globe. Inspect demographics, currencies, official languages, and geographic metrics side by side.
           </p>
         </header>
 
-        {/* Console Card */}
+        {/* Search Console Card */}
         <section className="console-card">
           <div className="selectors-grid">
-            <div className="selector-field">
-              <label className="field-label" htmlFor="country1-select">
-                <span>First Country</span>
-                {selectedCountry1 && (
-                  <span style={{ fontWeight: 600, color: 'var(--text-main)' }}>
-                    {AVAILABLE_COUNTRIES.find((c) => c.code === selectedCountry1)?.name}
-                  </span>
-                )}
-              </label>
-              <div className="select-wrapper">
-                <select
-                  id="country1-select"
-                  data-testid="country-select-1"
-                  className="select-custom"
-                  value={selectedCountry1}
-                  onChange={(e) => {
-                    setSelectedCountry1(e.target.value);
-                    if (errorMessage) setErrorMessage(null);
-                  }}
-                >
-                  <option value="">Select country...</option>
-                  {AVAILABLE_COUNTRIES.map((country) => (
-                    <option key={`c1-${country.code}`} value={country.code}>
-                      {country.name}
-                    </option>
-                  ))}
-                </select>
-                <div className="select-icon">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <polyline points="6 9 12 15 18 9"></polyline>
-                  </svg>
-                </div>
-              </div>
-            </div>
+            <CountrySearchCombobox
+              id="country1-search"
+              label="First Country"
+              value={selectedCountry1}
+              onChange={(code) => {
+                setSelectedCountry1(code);
+                if (errorMessage) setErrorMessage(null);
+              }}
+              placeholder="Search country or code (e.g. United Kingdom, GB)..."
+              disabled={isLoading}
+            />
 
             <div className="vs-divider" aria-hidden="true">
               <span>VS</span>
             </div>
 
-            <div className="selector-field">
-              <label className="field-label" htmlFor="country2-select">
-                <span>Second Country</span>
-                {selectedCountry2 && (
-                  <span style={{ fontWeight: 600, color: 'var(--text-main)' }}>
-                    {AVAILABLE_COUNTRIES.find((c) => c.code === selectedCountry2)?.name}
-                  </span>
-                )}
-              </label>
-              <div className="select-wrapper">
-                <select
-                  id="country2-select"
-                  data-testid="country-select-2"
-                  className="select-custom"
-                  value={selectedCountry2}
-                  onChange={(e) => {
-                    setSelectedCountry2(e.target.value);
-                    if (errorMessage) setErrorMessage(null);
-                  }}
-                >
-                  <option value="">Select country...</option>
-                  {AVAILABLE_COUNTRIES.map((country) => (
-                    <option key={`c2-${country.code}`} value={country.code}>
-                      {country.name}
-                    </option>
-                  ))}
-                </select>
-                <div className="select-icon">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <polyline points="6 9 12 15 18 9"></polyline>
-                  </svg>
-                </div>
-              </div>
-            </div>
+            <CountrySearchCombobox
+              id="country2-search"
+              label="Second Country"
+              value={selectedCountry2}
+              onChange={(code) => {
+                setSelectedCountry2(code);
+                if (errorMessage) setErrorMessage(null);
+              }}
+              placeholder="Search country or code (e.g. Turkey, TR)..."
+              disabled={isLoading}
+            />
           </div>
 
           <div className="buttons-group">
@@ -144,7 +99,7 @@ export default function HomePage() {
               disabled={isLoading}
             >
               {isLoading ? (
-                <span>Fetching data...</span>
+                <span>Fetching country data...</span>
               ) : (
                 <>
                   <span>Compare Countries</span>
@@ -218,7 +173,7 @@ export default function HomePage() {
             <div className="placeholder-icon">🌍</div>
             <h3 className="placeholder-title">Ready for Side-by-Side Comparison</h3>
             <p className="placeholder-desc">
-              Choose two countries from the control panel above and click <strong>Compare Countries</strong> to inspect their official data.
+              Search and select any two countries from the {ALL_COUNTRIES.length} available nations above, then click <strong>Compare Countries</strong> to inspect their data.
             </p>
           </div>
         )}

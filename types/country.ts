@@ -40,15 +40,4 @@ export interface CountryData {
   populationDensity: number;
 }
 
-export interface AvailableCountry {
-  name: string;
-  code: string;
-}
-
-export const AVAILABLE_COUNTRIES: AvailableCountry[] = [
-  { name: 'United Kingdom', code: 'GB' },
-  { name: 'Turkey', code: 'TR' },
-  { name: 'Kosovo', code: 'XK' },
-  { name: 'Burkina Faso', code: 'BF' },
-  { name: 'Somalia', code: 'SO' },
-];
+export { type CountryOption, ALL_COUNTRIES } from '@/data/countries';
