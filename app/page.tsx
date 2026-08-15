@@ -162,8 +162,8 @@ export default function HomePage() {
         {/* Comparison Result Cards */}
         {!isLoading && comparisonData && (
           <section className="comparison-container" data-testid="comparison-results">
-            <CountryCard country={comparisonData[0]} />
-            <CountryCard country={comparisonData[1]} />
+            <CountryCard country={comparisonData[0]} cardVariant="left" />
+            <CountryCard country={comparisonData[1]} cardVariant="right" />
           </section>
         )}
 

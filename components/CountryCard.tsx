@@ -3,9 +3,27 @@ import { CountryData } from '@/types/country';
 
 interface CountryCardProps {
   country: CountryData;
+  cardVariant?: 'left' | 'right';
 }
 
-export const CountryCard: React.FC<CountryCardProps> = ({ country }) => {
+const getRegionClass = (region: string): string => {
+  switch (region.toLowerCase()) {
+    case 'europe':
+      return 'region-europe';
+    case 'americas':
+      return 'region-americas';
+    case 'asia':
+      return 'region-asia';
+    case 'africa':
+      return 'region-africa';
+    case 'oceania':
+      return 'region-oceania';
+    default:
+      return 'region-default';
+  }
+};
+
+export const CountryCard: React.FC<CountryCardProps> = ({ country, cardVariant = 'left' }) => {
   const languagesList = country.languages && country.languages.length > 0
     ? country.languages.map((l) => l.name)
     : country.language ? [country.language] : ['N/A'];
@@ -22,8 +40,10 @@ export const CountryCard: React.FC<CountryCardProps> = ({ country }) => {
     ? country.timezones.join(', ')
     : 'N/A';
 
+  const regionClass = getRegionClass(country.region);
+
   return (
-    <article className="country-panel" data-testid="country-card">
+    <article className={`country-panel panel-${cardVariant}`} data-testid="country-card">
       <header className="country-hero">
         <div className="country-hero-top">
           <div className="flag-frame">
@@ -39,9 +59,14 @@ export const CountryCard: React.FC<CountryCardProps> = ({ country }) => {
               </span>
             )}
           </div>
-          <span className="code-pill">
-            {country.alpha2Code} • {country.alpha3Code}
-          </span>
+          <div className="hero-pills">
+            <span className={`region-badge ${regionClass}`}>
+              {country.region}
+            </span>
+            <span className="code-pill">
+              {country.alpha2Code} • {country.alpha3Code}
+            </span>
+          </div>
         </div>
 
         <h2 className="country-title">{country.name}</h2>
@@ -49,31 +74,43 @@ export const CountryCard: React.FC<CountryCardProps> = ({ country }) => {
       </header>
 
       <div className="card-content-stack">
-        {/* Key Metrics Row */}
+        {/* Key Metrics Row with Color Accents */}
         <div className="metrics-row">
-          <div className="metric-tile">
-            <span className="metric-label">Population</span>
+          <div className="metric-tile metric-pop">
+            <div className="metric-header">
+              <span className="metric-icon">👥</span>
+              <span className="metric-label">Population</span>
+            </div>
             <span className="metric-value">{country.population.toLocaleString()}</span>
           </div>
 
-          <div className="metric-tile">
-            <span className="metric-label">Area</span>
-            <span className="metric-value">{country.area.toLocaleString()} km²</span>
+          <div className="metric-tile metric-area">
+            <div className="metric-header">
+              <span className="metric-icon">🗺️</span>
+              <span className="metric-label">Area</span>
+            </div>
+            <span className="metric-value">{country.area.toLocaleString()} <small>km²</small></span>
           </div>
 
-          <div className="metric-tile">
-            <span className="metric-label">Density</span>
-            <span className="metric-value">{country.populationDensity}/km²</span>
+          <div className="metric-tile metric-density">
+            <div className="metric-header">
+              <span className="metric-icon">🏙️</span>
+              <span className="metric-label">Density</span>
+            </div>
+            <span className="metric-value">{country.populationDensity} <small>/km²</small></span>
           </div>
         </div>
 
         {/* Administration Section */}
         <div className="section-group">
-          <h3 className="section-title">Administration & Geography</h3>
+          <h3 className="section-title">
+            <span className="title-bullet bullet-navy"></span>
+            Administration & Geography
+          </h3>
           <div className="data-pair-grid">
             <div className="data-pair">
               <span className="data-label">Capital City</span>
-              <span className="data-text">{country.capital || 'N/A'}</span>
+              <span className="data-text highlight-text">{country.capital || 'N/A'}</span>
             </div>
 
             <div className="data-pair">
@@ -82,39 +119,34 @@ export const CountryCard: React.FC<CountryCardProps> = ({ country }) => {
             </div>
 
             <div className="data-pair">
-              <span className="data-label">Region</span>
-              <span className="data-text">{country.region}</span>
+              <span className="data-label">Subregion</span>
+              <span className="data-text">{country.subregion || 'N/A'}</span>
             </div>
 
             <div className="data-pair">
-              <span className="data-label">Subregion</span>
-              <span className="data-text">{country.subregion}</span>
+              <span className="data-label">Calling Code</span>
+              <span className="data-text">
+                <span className="chip-calling">{callingCodesDisplay}</span>
+              </span>
             </div>
           </div>
         </div>
 
-        {/* Travel & Commerce Section */}
+        {/* Travel & Details Section */}
         <div className="section-group">
-          <h3 className="section-title">Travel & Details</h3>
-          <div className="data-pair-grid">
-            <div className="data-pair">
-              <span className="data-label">Calling Code</span>
-              <span className="data-text">{callingCodesDisplay}</span>
-            </div>
+          <h3 className="section-title">
+            <span className="title-bullet bullet-amber"></span>
+            Travel & Practical Info
+          </h3>
 
-            <div className="data-pair">
-              <span className="data-label">Timezones</span>
-              <span className="data-text">{timezonesDisplay}</span>
-            </div>
-          </div>
-
-          <div className="data-pair" style={{ marginTop: '0.25rem' }}>
+          <div className="data-pair">
             <span className="data-label">Currencies</span>
-            <div className="tag-collection" style={{ marginTop: '0.35rem' }}>
+            <div className="tag-collection">
               {country.currencies && country.currencies.length > 0 ? (
                 country.currencies.map((curr) => (
-                  <span key={curr.code} className="chip-tag">
-                    <strong>{curr.code}</strong> — {curr.name} ({curr.symbol || ''})
+                  <span key={curr.code} className="chip-currency">
+                    <span className="curr-sym">{curr.symbol || '$'}</span>
+                    <strong>{curr.code}</strong> — {curr.name}
                   </span>
                 ))
               ) : (
@@ -123,23 +155,34 @@ export const CountryCard: React.FC<CountryCardProps> = ({ country }) => {
             </div>
           </div>
 
-          <div className="data-pair" style={{ marginTop: '0.25rem' }}>
+          <div className="data-pair">
             <span className="data-label">Official Languages</span>
-            <div className="tag-collection" style={{ marginTop: '0.35rem' }}>
+            <div className="tag-collection">
               {languagesList.map((lang, idx) => (
-                <span key={idx} className="chip-tag">
-                  {lang}
+                <span key={idx} className="chip-language">
+                  💬 {lang}
                 </span>
               ))}
             </div>
           </div>
 
-          <div className="data-pair" style={{ marginTop: '0.25rem' }}>
+          <div className="data-pair">
             <span className="data-label">Land Borders</span>
-            <div className="tag-collection" style={{ marginTop: '0.35rem' }}>
+            <div className="tag-collection">
               {bordersList.map((border, idx) => (
-                <span key={idx} className="chip-tag">
-                  {border}
+                <span key={idx} className="chip-border">
+                  {border === 'None' ? '🏝️ Island / No land borders' : border}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <div className="data-pair">
+            <span className="data-label">Timezones</span>
+            <div className="tag-collection">
+              {timezonesDisplay.split(', ').map((tz, idx) => (
+                <span key={idx} className="chip-timezone">
+                  🕒 {tz}
                 </span>
               ))}
             </div>
@@ -156,7 +199,10 @@ export const CountryCard: React.FC<CountryCardProps> = ({ country }) => {
             rel="noopener noreferrer"
             className="map-cta-link"
           >
-            <span>Explore on Google Maps</span>
+            <span className="map-cta-content">
+              <span className="map-pin-icon">📍</span>
+              <span>Explore {country.name} on Google Maps</span>
+            </span>
             <span className="map-arrow">→</span>
           </a>
         ) : (
