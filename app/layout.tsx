@@ -1,9 +1,16 @@
 import type { Metadata } from 'next';
+import { Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--font-sans',
+});
+
 export const metadata: Metadata = {
-  title: 'Country Comparison Tool',
-  description: 'Compare countries side-by-side with data from countries.dev',
+  title: 'Country Compare — Side-by-Side Global Intelligence',
+  description: 'Precision country-by-country comparative analysis for modern travelers.',
 };
 
 export default function RootLayout({
@@ -12,8 +19,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body>{children}</body>
+    <html lang="en" className={plusJakarta.variable}>
+      <body className={plusJakarta.className}>{children}</body>
     </html>
   );
 }
