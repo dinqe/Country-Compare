@@ -6,7 +6,8 @@ interface CountryCardProps {
   cardVariant?: 'left' | 'right';
 }
 
-const getRegionClass = (region: string): string => {
+const getRegionClass = (region?: string): string => {
+  if (!region) return 'region-default';
   switch (region.toLowerCase()) {
     case 'europe':
       return 'region-europe';
@@ -25,7 +26,7 @@ const getRegionClass = (region: string): string => {
 
 export const CountryCard: React.FC<CountryCardProps> = ({ country, cardVariant = 'left' }) => {
   const languagesList = country.languages && country.languages.length > 0
-    ? country.languages.map((l) => l.name)
+    ? country.languages.map((l) => l.name || 'Unknown').filter(Boolean)
     : country.language ? [country.language] : ['N/A'];
 
   const bordersList = country.borders && country.borders.length > 0
@@ -50,38 +51,40 @@ export const CountryCard: React.FC<CountryCardProps> = ({ country, cardVariant =
             {country.flags?.svg ? (
               <img
                 src={country.flags.svg}
-                alt={`Official Flag of ${country.name}`}
+                alt={`Official Flag of ${country.name || 'Country'}`}
                 className="flag-media"
               />
             ) : (
               <span className="flag-glyph" role="img" aria-label="Flag">
-                {country.flag}
+                {country.flag || '🏳️'}
               </span>
             )}
           </div>
           <div className="hero-pills">
             <span className={`region-badge ${regionClass}`}>
-              {country.region}
+              {country.region || 'Unknown Region'}
             </span>
             <span className="code-pill">
-              {country.alpha2Code} • {country.alpha3Code}
+              {country.alpha2Code || '??'} • {country.alpha3Code || '???'}
             </span>
           </div>
         </div>
 
-        <h2 className="country-title">{country.name}</h2>
-        <p className="country-native">{country.nativeName}</p>
+        <h2 className="country-title">{country.name || 'Unknown Country'}</h2>
+        <p className="country-native">{country.nativeName || 'N/A'}</p>
       </header>
 
       <div className="card-content-stack">
-        {/* Key Metrics Row with Color Accents */}
+        {/* Key Metrics Row with Color Accents & Null Safety */}
         <div className="metrics-row">
           <div className="metric-tile metric-pop">
             <div className="metric-header">
               <span className="metric-icon">👥</span>
               <span className="metric-label">Population</span>
             </div>
-            <span className="metric-value">{country.population.toLocaleString()}</span>
+            <span className="metric-value">
+              {country.population != null ? country.population.toLocaleString() : 'N/A'}
+            </span>
           </div>
 
           <div className="metric-tile metric-area">
@@ -89,7 +92,15 @@ export const CountryCard: React.FC<CountryCardProps> = ({ country, cardVariant =
               <span className="metric-icon">🗺️</span>
               <span className="metric-label">Area</span>
             </div>
-            <span className="metric-value">{country.area.toLocaleString()} <small>km²</small></span>
+            <span className="metric-value">
+              {country.area != null ? (
+                <>
+                  {country.area.toLocaleString()} <small>km²</small>
+                </>
+              ) : (
+                'N/A'
+              )}
+            </span>
           </div>
 
           <div className="metric-tile metric-density">
@@ -97,7 +108,15 @@ export const CountryCard: React.FC<CountryCardProps> = ({ country, cardVariant =
               <span className="metric-icon">🏙️</span>
               <span className="metric-label">Density</span>
             </div>
-            <span className="metric-value">{country.populationDensity} <small>/km²</small></span>
+            <span className="metric-value">
+              {country.populationDensity != null ? (
+                <>
+                  {country.populationDensity} <small>/km²</small>
+                </>
+              ) : (
+                'N/A'
+              )}
+            </span>
           </div>
         </div>
 
@@ -143,10 +162,10 @@ export const CountryCard: React.FC<CountryCardProps> = ({ country, cardVariant =
             <span className="data-label">Currencies</span>
             <div className="tag-collection">
               {country.currencies && country.currencies.length > 0 ? (
-                country.currencies.map((curr) => (
-                  <span key={curr.code} className="chip-currency">
+                country.currencies.map((curr, idx) => (
+                  <span key={curr.code || idx} className="chip-currency">
                     <span className="curr-sym">{curr.symbol || '$'}</span>
-                    <strong>{curr.code}</strong> — {curr.name}
+                    <strong>{curr.code || 'N/A'}</strong> — {curr.name || 'N/A'}
                   </span>
                 ))
               ) : (
@@ -201,7 +220,7 @@ export const CountryCard: React.FC<CountryCardProps> = ({ country, cardVariant =
           >
             <span className="map-cta-content">
               <span className="map-pin-icon">📍</span>
-              <span>Explore {country.name} on Google Maps</span>
+              <span>Explore {country.name || 'Country'} on Google Maps</span>
             </span>
             <span className="map-arrow">→</span>
           </a>
