@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { ALL_COUNTRIES, CountryData } from '@/types/country';
-import { fetchCountriesComparison } from '@/lib/api';
+import { fetchCountriesComparison, fetchExchangeRates } from '@/lib/api';
 import { CountryCard } from '@/components/CountryCard';
 import { CountrySearchCombobox } from '@/components/CountrySearchCombobox';
 
@@ -10,6 +10,7 @@ export default function HomePage() {
   const [selectedCountry1, setSelectedCountry1] = useState<string>('');
   const [selectedCountry2, setSelectedCountry2] = useState<string>('');
   const [comparisonData, setComparisonData] = useState<[CountryData, CountryData] | null>(null);
+  const [exchangeRates, setExchangeRates] = useState<Record<string, number>>({});
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSameCountry, setIsSameCountry] = useState<boolean>(false);
@@ -24,8 +25,13 @@ export default function HomePage() {
     setIsLoading(true);
 
     try {
-      const data = await fetchCountriesComparison(selectedCountry1, selectedCountry2);
+      const [data, rates] = await Promise.all([
+        fetchCountriesComparison(selectedCountry1, selectedCountry2),
+        fetchExchangeRates(),
+      ]);
+
       setComparisonData(data);
+      setExchangeRates(rates);
       setIsSameCountry(selectedCountry1.toUpperCase() === selectedCountry2.toUpperCase());
     } catch (err) {
       console.error(err);
@@ -53,7 +59,7 @@ export default function HomePage() {
           </div>
           <h1 className="hero-title">Country Compare</h1>
           <p className="hero-subtitle">
-            Search and compare any of the {ALL_COUNTRIES.length} nations across the globe. Inspect demographics, currencies, official languages, and geographic metrics side by side.
+            Search and compare any of the {ALL_COUNTRIES.length} nations across the globe. Inspect demographics, live currency rates vs USD, official languages, and geographic metrics side by side.
           </p>
         </header>
 
@@ -99,7 +105,7 @@ export default function HomePage() {
               disabled={isLoading}
             >
               {isLoading ? (
-                <span>Fetching country data...</span>
+                <span>Fetching country data & live rates...</span>
               ) : (
                 <>
                   <span>Compare Countries</span>
@@ -162,8 +168,16 @@ export default function HomePage() {
         {/* Comparison Result Cards */}
         {!isLoading && comparisonData && (
           <section className="comparison-container" data-testid="comparison-results">
-            <CountryCard country={comparisonData[0]} cardVariant="left" />
-            <CountryCard country={comparisonData[1]} cardVariant="right" />
+            <CountryCard
+              country={comparisonData[0]}
+              cardVariant="left"
+              exchangeRates={exchangeRates}
+            />
+            <CountryCard
+              country={comparisonData[1]}
+              cardVariant="right"
+              exchangeRates={exchangeRates}
+            />
           </section>
         )}
 
@@ -173,7 +187,7 @@ export default function HomePage() {
             <div className="placeholder-icon">🌍</div>
             <h3 className="placeholder-title">Ready for Side-by-Side Comparison</h3>
             <p className="placeholder-desc">
-              Search and select any two countries from the {ALL_COUNTRIES.length} available nations above, then click <strong>Compare Countries</strong> to inspect their data.
+              Search and select any two countries from the {ALL_COUNTRIES.length} available nations above, then click <strong>Compare Countries</strong> to inspect their data and live USD rates.
             </p>
           </div>
         )}

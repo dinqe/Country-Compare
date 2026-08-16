@@ -860,6 +860,12 @@ body {
   gap: 0.45rem;
 }
 
+.chip-currency-group {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
 .chip-currency {
   display: inline-flex;
   align-items: center;
@@ -871,6 +877,21 @@ body {
   border: 1px solid var(--chip-curr-border);
   border-radius: var(--radius-sm);
   color: var(--chip-curr-text);
+}
+
+.currency-rate-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.775rem;
+  font-weight: 700;
+  padding: 0.25rem 0.6rem;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: var(--radius-sm);
+  color: #15803d;
+  box-shadow: var(--shadow-subtle);
+  width: fit-content;
 }
 
 .curr-sym {

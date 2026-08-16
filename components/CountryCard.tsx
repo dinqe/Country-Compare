@@ -4,6 +4,7 @@ import { CountryData } from '@/types/country';
 interface CountryCardProps {
   country: CountryData;
   cardVariant?: 'left' | 'right';
+  exchangeRates?: Record<string, number>;
 }
 
 const getRegionClass = (region?: string): string => {
@@ -24,7 +25,11 @@ const getRegionClass = (region?: string): string => {
   }
 };
 
-export const CountryCard: React.FC<CountryCardProps> = ({ country, cardVariant = 'left' }) => {
+export const CountryCard: React.FC<CountryCardProps> = ({
+  country,
+  cardVariant = 'left',
+  exchangeRates = {},
+}) => {
   const languagesList = country.languages && country.languages.length > 0
     ? country.languages.map((l) => l.name || 'Unknown').filter(Boolean)
     : country.language ? [country.language] : ['N/A'];
@@ -159,15 +164,39 @@ export const CountryCard: React.FC<CountryCardProps> = ({ country, cardVariant =
           </h3>
 
           <div className="data-pair">
-            <span className="data-label">Currencies</span>
+            <span className="data-label">Currencies & Live USD Rates</span>
             <div className="tag-collection">
               {country.currencies && country.currencies.length > 0 ? (
-                country.currencies.map((curr, idx) => (
-                  <span key={curr.code || idx} className="chip-currency">
-                    <span className="curr-sym">{curr.symbol || '$'}</span>
-                    <strong>{curr.code || 'N/A'}</strong> — {curr.name || 'N/A'}
-                  </span>
-                ))
+                country.currencies.map((curr, idx) => {
+                  const codeUpper = curr.code?.toUpperCase() || '';
+                  const rate = exchangeRates[codeUpper];
+                  let rateText = '';
+
+                  if (codeUpper === 'USD') {
+                    rateText = 'Base: $1.00 USD';
+                  } else if (rate != null) {
+                    if (rate >= 1) {
+                      rateText = `1 USD ≈ ${rate.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${codeUpper}`;
+                    } else {
+                      const inverted = 1 / rate;
+                      rateText = `1 ${codeUpper} ≈ $${inverted.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD`;
+                    }
+                  }
+
+                  return (
+                    <div key={curr.code || idx} className="chip-currency-group">
+                      <span className="chip-currency">
+                        <span className="curr-sym">{curr.symbol || '$'}</span>
+                        <strong>{curr.code || 'N/A'}</strong> — {curr.name || 'N/A'}
+                      </span>
+                      {rateText && (
+                        <span className="currency-rate-pill" title="Live USD Exchange Rate">
+                          💱 {rateText}
+                        </span>
+                      )}
+                    </div>
+                  );
+                })
               ) : (
                 <span className="data-text">N/A</span>
               )}
